@@ -14,16 +14,16 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v6
-      - uses: jdx/mise-action@v3
+      - name: setup mise
+        uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
         with:
-          install: false
+          version: 2026.11.7
       - name: link plugin
         run: mise plugin link --force savant .
       - name: list versions
         run: mise ls-remote savant
       - name: install
         run: |
-          mise use -g java@temurin-21
           mise install savant@2.2.0
       - name: verify
-        run: mise exec java@temurin-21 savant@2.2.0 -- sb --version
+        run: mise exec savant@2.2.0 -- sb --version
