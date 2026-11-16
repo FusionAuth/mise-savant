@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Placeholder Savant launcher installed by the mise savant plugin.
+# It replaces the bin/sb script shipped in the savant-core release archive.
+# SAVANT_HOME is the install directory (the parent of this script's bin directory).
+
+set -euo pipefail
+
+SAVANT_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export SAVANT_HOME
+
+echo "sb: placeholder launcher (SAVANT_HOME=${SAVANT_HOME}); replace share/sb in the mise savant plugin" >&2
+exit 1

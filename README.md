@@ -3,7 +3,7 @@
 A [mise](https://mise.jdx.dev) tool plugin for [Savant](https://github.com/savant-build/savant-core),
 installed from the [GitHub releases](https://github.com/savant-build/savant-core/releases).
 
-Savant requires Java; this plugin declares a dependency on mise's `java` tool, so configure one alongside it.
+Savant requires Java, which this plugin does not install. Make sure `java` is available, e.g. via mise.
 
 ## Usage
 
@@ -23,6 +23,8 @@ savant = "2.2.0"
 mise install
 sb --version
 ```
+
+After extracting the release, the plugin replaces the archive's `bin/sb` with `share/sb` from this repo.
 
 Set `GITHUB_TOKEN` (or `GH_TOKEN`) to avoid GitHub API rate limits.
 

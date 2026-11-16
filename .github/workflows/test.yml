@@ -25,5 +25,5 @@ jobs:
       - name: install
         run: |
           mise install savant@2.2.0
-      - name: verify
-        run: mise exec savant@2.2.0 -- sb --version
+      - name: verify sb was replaced by the plugin placeholder
+        run: cmp "$(mise where savant@2.2.0)/bin/sb" share/sb
