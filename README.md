@@ -3,7 +3,7 @@
 A [mise](https://mise.jdx.dev) tool plugin for [Savant](https://github.com/savant-build/savant-core),
 installed from the [GitHub releases](https://github.com/savant-build/savant-core/releases).
 
-Savant requires Java, which this plugin does not install. Make sure `java` is available, e.g. via mise.
+Savant will use Mise to install Java 21.
 
 ## Usage
 
@@ -35,5 +35,5 @@ Linux and macOS only.
 ```sh
 mise plugin link savant .
 mise install savant@2.2.0
-mise exec java@temurin-21 savant@2.2.0 -- sb --version
+mise exec savant@2.2.0 -- sb --version
 ```
