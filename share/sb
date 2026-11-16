@@ -6,7 +6,8 @@
 
 # Just a modification to the sb command to:
 # 1) Use Mise to install Java 21 for Savant to run with
-# 2) Use the Java versions in a Savant project to populate org.savantbuild.plugin.java.properties
+# 2) Use the Java and Groovy versions in a Savant project to populate org.savantbuild.plugin.java.properties
+#    and org.savantbuild.plugin.groovy.properties
 # This done with a derived .savant/savant directory in the project that should be gitignored
 
 # If mise is not installed, or SKIP_SAVANT_MISE is set, continue on as normal
@@ -29,11 +30,6 @@ if [[ -z "${SKIP_SAVANT_MISE:-}" ]] && command -v mise > /dev/null 2>&1; then
       ln -s "${HOME}/.config/savant/config.properties" "${SAVANT_CONFIG_DIR}"
     fi
     mkdir -p "${SAVANT_CONFIG_DIR}/plugins"
-
-    # For Groovy, we are not changing it often, so just symlink it/use the system version
-    if [[ ! -L "${SAVANT_CONFIG_DIR}/plugins/org.savantbuild.plugin.groovy.properties" ]]; then
-      ln -s "${HOME}/.config/savant/plugins/org.savantbuild.plugin.groovy.properties" "${SAVANT_CONFIG_DIR}/plugins"
-    fi
 
     # Now comes the Java part
     # Fail early if project tools are missing, since mise ls only reports install paths for installed tools
@@ -66,6 +62,26 @@ if [[ -z "${SKIP_SAVANT_MISE:-}" ]] && command -v mise > /dev/null 2>&1; then
     done <<< "${JAVA_INSTALLS}"
     if [[ ! -f ${JAVA_PROPERTIES_FILE} || ${JAVA_PROPERTIES%$'\n'} != "$(cat "${JAVA_PROPERTIES_FILE}")" ]]; then
       printf '%s' "${JAVA_PROPERTIES}" > "${JAVA_PROPERTIES_FILE}"
+    fi
+
+    # Regenerate the Groovy plugin properties if the project's Groovy versions have changed
+    # This will tell Savant where the Mise installed Groovy lives
+    GROOVY_PROPERTIES_FILE="${SAVANT_CONFIG_DIR}/plugins/org.savantbuild.plugin.groovy.properties"
+    GROOVY_PROPERTIES=""
+    if ! GROOVY_INSTALLS=$(set -o pipefail; mise ls --current --json groovy | jq -r '.[] | "\(.version)=\(.install_path)"'); then
+      echo "Failed to resolve project Groovy installations. Ensure jq is installed and [mise ls --current --json groovy] succeeds" >&2
+      exit 1
+    fi
+    while IFS='=' read -r version path; do
+      [[ -z ${version} ]] && continue
+      # The Savant Groovy plugin keys by major.minor (e.g. 4.0.24 -> 4.0)
+      if [[ ${version} =~ ^([0-9]+\.[0-9]+) ]]; then
+        version="${BASH_REMATCH[1]}"
+      fi
+      GROOVY_PROPERTIES+="${version}=${path}"$'\n'
+    done <<< "${GROOVY_INSTALLS}"
+    if [[ ! -f ${GROOVY_PROPERTIES_FILE} || ${GROOVY_PROPERTIES%$'\n'} != "$(cat "${GROOVY_PROPERTIES_FILE}")" ]]; then
+      printf '%s' "${GROOVY_PROPERTIES}" > "${GROOVY_PROPERTIES_FILE}"
     fi
   fi
 
