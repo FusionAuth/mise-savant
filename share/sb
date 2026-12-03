@@ -38,6 +38,8 @@ if [[ -z "${SKIP_SAVANT_MISE:-}" ]] && command -v mise > /dev/null 2>&1; then
       echo "Failed to check the tools in [${PROJECT_DIR}/mise.toml] with mise"
       exit 1
     fi
+    # Lazy tools (lazy = true) are reported as missing until first use, which is expected, so ignore them
+    MISSING_TOOLS=$(grep -v '(lazy)' <<< "${MISSING_TOOLS}" || true)
     if [[ -n ${MISSING_TOOLS} ]]; then
       echo "${MISSING_TOOLS}"
       echo "The tools above from [${PROJECT_DIR}/mise.toml] are not installed. Run [mise install] and try again"
